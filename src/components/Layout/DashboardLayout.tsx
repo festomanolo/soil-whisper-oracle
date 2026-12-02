@@ -57,7 +57,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 
       {/* Main content with smooth scroll */}
       <main
-        className="container mx-auto pt-5 px-4 animate-fade-in-up overflow-hidden"
+        className="container mx-auto pt-5 px-4 animate-fade-in-up overflow-x-clip"
         style={{ paddingBottom: 'calc(5.5rem + var(--safe-bottom))' }}
       >
         <PageTransition>
