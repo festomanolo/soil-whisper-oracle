@@ -1,7 +1,9 @@
 // Shared building blocks for the Mbolea Sahihi tab and the Crops page.
 
-import React, { useMemo, useState } from 'react';
-import { Crosshair, Loader2, MapPin, Share2, MessageCircle, MessageSquareText, FileDown } from 'lucide-react';
+import React, { useId, useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
+import { ChevronDown, ClipboardPen, Crosshair, Loader2, MapPin, Share2, MessageCircle, MessageSquareText, FileDown, Pencil } from 'lucide-react';
+import { ManualReadingSheet } from '../Dashboard/ManualReadings';
 import { TZ_REGIONS, type TzRegion } from '../../data/tz';
 import { useSensorData } from '../../context/SensorDataContext';
 import { useNotification } from '../../hooks/use-notification';
@@ -12,8 +14,9 @@ import { fmt, useMboleaT } from '../../i18n/mbolea';
 
 // ----------------------------------------------------------- surfaces ----
 
+/** Inset grouped card – the basic surface of the planner. */
 export const Panel = ({ children, className = '' }: { children: React.ReactNode; className?: string }) => (
-  <section className={`bg-white/80 dark:bg-card/80 backdrop-blur-xl rounded-[24px] p-4 sm:p-5 border border-border/60 shadow-sm ${className}`}>
+  <section className={`bg-card rounded-[22px] p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_0_0_1px_hsl(var(--border)/0.6)] ${className}`}>
     {children}
   </section>
 );
@@ -22,8 +25,12 @@ export const PanelTitle = ({ icon: Icon, children, aside }: {
   icon?: React.ComponentType<{ className?: string }>; children: React.ReactNode; aside?: React.ReactNode;
 }) => (
   <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 mb-3">
-    <h2 className="text-base font-semibold flex items-center gap-2 min-w-0">
-      {Icon && <Icon className="w-4 h-4 text-primary flex-shrink-0" />}
+    <h2 className="text-[17px] font-semibold tracking-[-0.01em] flex items-center gap-2.5 min-w-0">
+      {Icon && (
+        <span className="w-7 h-7 rounded-[9px] bg-primary/15 text-primary flex items-center justify-center flex-shrink-0">
+          <Icon className="w-4 h-4" />
+        </span>
+      )}
       <span>{children}</span>
     </h2>
     {aside && <div className="flex-shrink-0">{aside}</div>}
