@@ -229,13 +229,13 @@ function PlanResult({ p, suitability, useSubsidy, onToggleSubsidy }: {
         </ol>
 
         {p.soil.ph < 5.5 && p.lines.length > 0 && (
-          <p className="text-xs text-muted-foreground mt-4 bg-secondary/60 rounded-xl p-2.5">{m.acidChoice}</p>
+          <p className="text-[13px] text-muted-foreground mt-5 bg-muted/70 rounded-[14px] p-3">{m.acidChoice}</p>
         )}
 
         {p.crop.nutrients && (
           <div className="mt-4 pt-4 border-t border-border/60">
             <div className="text-xs text-muted-foreground mb-2">{m.nutrients}</div>
-            <div className="grid grid-cols-4 text-sm gap-y-1">
+            <div className="grid grid-cols-4 text-[15px] gap-y-1.5 tabular">
               <span />
               <span className="text-center font-medium">N</span>
               <span className="text-center font-medium">P₂O₅</span>
@@ -258,11 +258,11 @@ function PlanResult({ p, suitability, useSubsidy, onToggleSubsidy }: {
         <Panel>
           <PanelTitle icon={TrendingUp}>{m.expectedReturn}</PanelTitle>
           <div className="grid grid-cols-2 gap-3">
-            <div className="bg-secondary/60 rounded-2xl p-3">
+            <div className="bg-muted/70 rounded-[16px] p-3">
               <div className="text-xs text-muted-foreground">{m.extraHarvest}</div>
-              <div className="text-lg font-bold">~{num(p.economics.extraYieldKg)} {m.kg}</div>
+              <div className="text-[22px] font-bold tabular tracking-[-0.02em]">~{num(p.economics.extraYieldKg)} <span className="text-[13px] font-medium text-muted-foreground">{m.kg}</span></div>
             </div>
-            <div className="bg-secondary/60 rounded-2xl p-3">
+            <div className="bg-muted/70 rounded-[16px] p-3">
               <div className="text-xs text-muted-foreground">{m.extraIncome}</div>
               <div className="text-lg font-bold">~{tsh(p.economics.extraIncome)}</div>
             </div>
