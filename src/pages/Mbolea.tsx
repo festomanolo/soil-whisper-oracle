@@ -173,7 +173,7 @@ function PlanResult({ p, suitability, useSubsidy, onToggleSubsidy }: {
       )}
 
       {p.lime && (
-        <Panel className="border-lime-300 dark:border-lime-800 bg-lime-50/90 dark:bg-lime-950/40">
+        <Panel className="!bg-lime-50 dark:!bg-lime-950/40">
           <div className="flex gap-3">
             <AlertTriangle className="w-5 h-5 text-lime-700 dark:text-lime-300 flex-shrink-0 mt-0.5" />
             <div className="text-sm">
@@ -198,16 +198,17 @@ function PlanResult({ p, suitability, useSubsidy, onToggleSubsidy }: {
         }>
           {m.shoppingList}
         </PanelTitle>
-        <p className="text-xs text-muted-foreground -mt-1 mb-4">{m.showDealer}</p>
+        <p className="text-[13px] text-muted-foreground -mt-1 mb-5">{m.showDealer}</p>
 
         {p.noRecommendation && <p className="text-sm text-muted-foreground mb-3">{fmt(m.noRec, { crop })}</p>}
 
-        <ol className="space-y-4">
+        <ol>
           {p.lime && (
             <PlanLine
               index={++step} highlight title={m.stages.preplant}
               product={lang === 'sw' ? FERTILIZERS.lime.sw : FERTILIZERS.lime.name}
               timing={m.limeWhen} kg={num(p.lime.kgTotal)} bags={num(p.lime.bags, 1)} cost={tsh(p.lime.cost)}
+              last={lineCount === 1}
             />
           )}
           {p.lines.map((l) => {
@@ -221,6 +222,7 @@ function PlanResult({ p, suitability, useSubsidy, onToggleSubsidy }: {
                 timing={timing(l.stage)}
                 kg={num(l.kgTotal, 1)} bags={num(l.bags, 1)} cost={tsh(l.cost)}
                 perPlant={l.gramsPerPlant ? fmt(m.perPlant, { g: num(l.gramsPerPlant, 1), caps: num(l.gramsPerPlant / GRAMS_PER_CAP, 1) }) : null}
+                last={step === lineCount}
               />
             );
           })}
