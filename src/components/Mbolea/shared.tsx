@@ -201,20 +201,8 @@ export function useSoilInput(region: TzRegion) {
 
 export function SoilSourcePicker({ state }: { state: ReturnType<typeof useSoilInput> }) {
   const m = useMboleaT();
-  const { source, effective, setSource, saved, savedId, setSavedId, manual, setManual, sensorAvailable, soil } = state;
-
-  const field = (key: keyof ManualSoil, label: string, placeholder: string) => (
-    <label className="block">
-      <span className="text-xs text-muted-foreground">{label}</span>
-      <input
-        inputMode="decimal"
-        value={manual[key]}
-        placeholder={placeholder}
-        onChange={(e) => setManual({ ...manual, [key]: e.target.value.replace(',', '.') })}
-        className="mt-1 w-full bg-white dark:bg-background border border-border rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
-      />
-    </label>
-  );
+  const { source, effective, setSource, saved, savedId, setSavedId, manualReading, sensorAvailable, soil } = state;
+  const [sheet, setSheet] = useState(false);
 
   return (
     <div className="space-y-3">
@@ -231,30 +219,45 @@ export function SoilSourcePicker({ state }: { state: ReturnType<typeof useSoilIn
       />
 
       {source === 'saved' && saved.length > 0 && (
-        <select
-          value={savedId}
-          onChange={(e) => setSavedId(Number(e.target.value))}
-          className="w-full bg-white dark:bg-background border border-border rounded-xl px-3 py-2 text-sm"
-        >
-          {saved.map((a) => (
-            <option key={a.id} value={a.id}>
-              {a.name} · {new Date(a.timestamp).toLocaleDateString()} · pH {a.averageData.ph.toFixed(1)}
-            </option>
-          ))}
-        </select>
+        <label className="relative block">
+          <select
+            value={savedId}
+            onChange={(e) => setSavedId(Number(e.target.value))}
+            className="w-full appearance-none bg-muted/70 rounded-[14px] px-3 pr-8 h-11 text-[15px]"
+          >
+            {saved.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.name} · {new Date(a.timestamp).toLocaleDateString()} · pH {a.averageData.ph.toFixed(1)}
+              </option>
+            ))}
+          </select>
+          <ChevronDown className="w-4 h-4 absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+        </label>
       )}
 
       {source === 'manual' && (
-        <div className="grid grid-cols-2 gap-2">
-          {field('ph', m.ph, '5.8')}
-          {field('n', `${m.nitrogen} ${m.mgkg}`, '—')}
-          {field('p', `${m.phosphorus} ${m.mgkg}`, '—')}
-          {field('k', `${m.potassium} ${m.mgkg}`, '—')}
-        </div>
+        <button
+          type="button"
+          onClick={() => setSheet(true)}
+          className="press w-full flex items-center gap-3 bg-muted/70 rounded-[14px] px-3 py-2.5 text-left"
+        >
+          <span className="w-8 h-8 rounded-[10px] bg-primary/15 text-primary flex items-center justify-center flex-shrink-0">
+            <ClipboardPen className="w-4 h-4" />
+          </span>
+          <span className="flex-1 min-w-0">
+            <span className="block text-[15px] font-medium truncate">{manualReading ? manualReading.name : m.manual.add}</span>
+            <span className="block text-xs text-muted-foreground truncate">
+              {manualReading
+                ? `pH ${manualReading.data.ph.toFixed(1)} · N ${manualReading.data.nitrogen.toFixed(0)} · P ${manualReading.data.phosphorus.toFixed(0)} · K ${manualReading.data.potassium.toFixed(0)}`
+                : m.manual.subtitle}
+            </span>
+          </span>
+          <Pencil className="w-4 h-4 text-primary flex-shrink-0" />
+        </button>
       )}
 
       {effective === 'regional' && (
-        <p className="text-xs text-muted-foreground bg-secondary/60 rounded-xl p-2.5">
+        <p className="text-[13px] leading-snug text-muted-foreground">
           {fmt(m.regionalNote, { region: soil.label ?? '' })}
         </p>
       )}
