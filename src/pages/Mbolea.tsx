@@ -79,7 +79,7 @@ function CropChips({ ranked, value, onChange }: { ranked: CropSuitability[]; val
             }`}
           >
             <div className="text-[15px] font-semibold whitespace-nowrap">{r.crop.name[lang]}</div>
-            <div className={`text-xs tabular ${active ? 'text-primary-foreground/80' : 'text-muted-foreground'}`}>{r.score}% fit</div>
+            <div className={`text-xs tabular ${active ? 'text-primary-foreground/80' : 'text-muted-foreground'}`}>{r.score}%</div>
           </button>
         );
       })}
