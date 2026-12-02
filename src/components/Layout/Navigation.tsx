@@ -32,7 +32,7 @@ const Navigation = () => {
                 active ? 'text-primary' : 'text-muted-foreground'
               }`}
             >
-              <div className={`flex flex-col items-center transition-transform duration-200 ${active ? 'scale-110' : ''}`}>
+              <div className="flex flex-col items-center press">
                 <span
                   className={`flex items-center justify-center rounded-full ${
                     item.feature ? `w-8 h-8 -mt-1 ${active ? 'bg-primary text-primary-foreground' : 'bg-primary/10 text-primary'}` : 'w-6 h-6'
@@ -40,9 +40,8 @@ const Navigation = () => {
                 >
                   <item.icon size={item.feature ? 18 : 20} />
                 </span>
-                <span className="text-[10px] mt-0.5 leading-tight truncate max-w-full px-0.5">{item.label}</span>
+                <span className={`text-[10px] mt-0.5 leading-tight truncate max-w-full px-0.5 ${active ? 'font-semibold' : 'font-medium'}`}>{item.label}</span>
               </div>
-              {active && <div className="absolute bottom-0 w-8 h-1 bg-primary rounded-t-full" />}
             </Link>
           );
         })}
