@@ -352,33 +352,41 @@ function PlanTab({ region, ranked, cropId, setCropId, soilState }: {
             <Switch checked={settings.irrigated} onCheckedChange={(v) => update({ irrigated: v })} />
           </label>
         </div>
-      </Panel>
+      </div>
 
-      <Panel>
-        <PanelTitle icon={FlaskConical}>{m.soilData}</PanelTitle>
-        <SoilSourcePicker state={soilState} />
-        <div className="flex flex-wrap gap-1.5 mt-3">
-          <span className={`text-xs px-2 py-1 rounded-full font-medium ${levelTone(r.ph.value < 5.5 ? 'low' : 'medium')}`}>
-            pH {r.ph.value.toFixed(1)} · {m.phClasses[r.ph.class]}
-          </span>
-          <span className={`text-xs px-2 py-1 rounded-full font-medium ${levelTone(r.n)}`}>N · {m.levels[r.n]}</span>
-          <span className={`text-xs px-2 py-1 rounded-full font-medium ${levelTone(r.p)}`}>P · {m.levels[r.p]}</span>
-          <span className={`text-xs px-2 py-1 rounded-full font-medium ${levelTone(r.k)}`}>K · {m.levels[r.k]}</span>
-        </div>
-        <div className="mt-3">
-          <div className="text-xs text-muted-foreground mb-1.5">{m.texture}</div>
-          <Segmented
-            size="sm"
-            value={texture}
-            onChange={(v) => update({ texture: v as Texture })}
-            options={[
-              { value: 'sandy', label: m.textures.sandy },
-              { value: 'loam', label: m.textures.loam },
-              { value: 'clay', label: m.textures.clay },
-            ]}
-          />
-        </div>
-      </Panel>
+      <div>
+        <SectionLabel>{m.soilData}</SectionLabel>
+        <Panel>
+          <SoilSourcePicker state={soilState} />
+          <div className="grid grid-cols-4 gap-2 mt-4">
+            {[
+              { k: 'pH', v: r.ph.value.toFixed(1), sub: m.phClasses[r.ph.class], tone: r.ph.value < 5.5 ? 'low' : 'medium' },
+              { k: 'N', v: m.levels[r.n], tone: r.n },
+              { k: 'P', v: m.levels[r.p], tone: r.p },
+              { k: 'K', v: m.levels[r.k], tone: r.k },
+            ].map((x) => (
+              <div key={x.k} className={`rounded-[14px] px-2 py-2 text-center ${levelTone(x.tone)}`}>
+                <div className="text-[11px] font-semibold opacity-70">{x.k}</div>
+                <div className="text-[13px] font-semibold leading-tight truncate">{x.v}</div>
+                {x.sub && <div className="text-[10px] leading-tight opacity-75 truncate">{x.sub}</div>}
+              </div>
+            ))}
+          </div>
+          <div className="mt-4">
+            <div className="text-[13px] text-muted-foreground mb-2">{m.texture}</div>
+            <Segmented
+              size="sm"
+              value={texture}
+              onChange={(v) => update({ texture: v as Texture })}
+              options={[
+                { value: 'sandy', label: m.textures.sandy },
+                { value: 'loam', label: m.textures.loam },
+                { value: 'clay', label: m.textures.clay },
+              ]}
+            />
+          </div>
+        </Panel>
+      </div>
 
       <PlanResult p={prescription} suitability={suit?.score ?? 50} useSubsidy={settings.useSubsidy} onToggleSubsidy={(v) => update({ useSubsidy: v })} />
     </div>
@@ -628,36 +636,49 @@ const MboleaContent = () => {
     setParams({ tab, crop: cropId }, { replace: true });
   }, [tab, cropId, setParams]);
 
+  const reduce = useReducedMotion();
+  const tabs: { value: TabId; label: string }[] = [
+    { value: 'plan', label: m.tabs.plan },
+    { value: 'calendar', label: m.tabs.calendar },
+    { value: 'prices', label: m.tabs.prices },
+  ];
+
   return (
-    <div className="space-y-4 max-w-2xl mx-auto">
-      <div className="rounded-[32px] p-5 bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-950/40 dark:to-emerald-950/30 border border-green-200/60 dark:border-green-900/60">
-        <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center shadow-md">
-            <FlaskConical className="w-5 h-5" />
-          </div>
-          <div className="min-w-0">
-            <h1 className="text-2xl font-bold tracking-tight">{m.appName}</h1>
-            <p className="text-sm text-muted-foreground">{m.tagline}</p>
-          </div>
+    <div className="max-w-2xl mx-auto -mt-1">
+      {/* Large title */}
+      <header className="px-1">
+        <div className="flex items-center gap-1.5 text-[13px] font-semibold text-primary">
+          <FlaskConical className="w-3.5 h-3.5" />{m.appName}
         </div>
+        <h1 className="text-[34px] font-bold display-tight mt-1">{m.nav.mbolea}</h1>
+        <p className="text-[15px] text-muted-foreground mt-1.5 leading-snug">{m.tagline}</p>
+      </header>
+
+      {/* Segmented tabs stay reachable while scrolling, on the same material as the header. */}
+      <div
+        className="sticky z-40 -mx-4 px-4 py-2.5 mt-3 material-bar"
+        style={{ top: 'calc(var(--safe-top) + 3.5rem + 1px)' }}
+      >
+        <Segmented value={tab} onChange={(v) => setTab(v as TabId)} options={tabs} />
       </div>
 
-      <Tabs value={tab} onValueChange={(v) => setTab(v as TabId)}>
-        <TabsList className="grid grid-cols-3 w-full h-auto p-1 rounded-2xl bg-muted/70">
-          <TabsTrigger value="plan" className="rounded-xl py-2 data-[state=active]:text-primary">{m.tabs.plan}</TabsTrigger>
-          <TabsTrigger value="calendar" className="rounded-xl py-2 data-[state=active]:text-primary">{m.tabs.calendar}</TabsTrigger>
-          <TabsTrigger value="prices" className="rounded-xl py-2 data-[state=active]:text-primary">{m.tabs.prices}</TabsTrigger>
-        </TabsList>
-        <TabsContent value="plan" className="mt-4">
-          <PlanTab region={region} ranked={ranked} cropId={cropId} setCropId={setCropId} soilState={soilState} />
-        </TabsContent>
-        <TabsContent value="calendar" className="mt-4">
-          <CalendarTab region={region} ranked={ranked} onPick={(c) => { setCropId(c); setTab('plan'); window.scrollTo({ top: 0 }); }} />
-        </TabsContent>
-        <TabsContent value="prices" className="mt-4">
-          <PricesTab region={region} />
-        </TabsContent>
-      </Tabs>
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={tab}
+          role="tabpanel"
+          className="mt-4"
+          initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4 }}
+          transition={{ type: 'spring', bounce: 0, duration: 0.3 }}
+        >
+          {tab === 'plan' && <PlanTab region={region} ranked={ranked} cropId={cropId} setCropId={setCropId} soilState={soilState} />}
+          {tab === 'calendar' && (
+            <CalendarTab region={region} ranked={ranked} onPick={(c) => { setCropId(c); setTab('plan'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} />
+          )}
+          {tab === 'prices' && <PricesTab region={region} />}
+        </motion.div>
+      </AnimatePresence>
     </div>
   );
 };
