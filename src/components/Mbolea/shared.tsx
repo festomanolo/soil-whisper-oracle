@@ -37,25 +37,46 @@ export const PanelTitle = ({ icon: Icon, children, aside }: {
   </div>
 );
 
-/** Pill-style segmented control. */
+/** Small caps-free section label that sits above a group, iOS style. */
+export const SectionLabel = ({ children, aside }: { children: React.ReactNode; aside?: React.ReactNode }) => (
+  <div className="flex items-end justify-between gap-3 px-1 pb-2">
+    <h2 className="text-[20px] font-bold tracking-[-0.02em]">{children}</h2>
+    {aside}
+  </div>
+);
+
+/** Segmented control. The thumb glides between options on a critically damped spring. */
 export function Segmented<T extends string>({ value, options, onChange, size = 'md' }: {
   value: T; options: { value: T; label: string; disabled?: boolean }[]; onChange: (v: T) => void; size?: 'sm' | 'md';
 }) {
+  const id = useId();
   return (
-    <div className="flex gap-1 p-1 bg-muted/70 rounded-2xl overflow-x-auto no-scrollbar">
-      {options.map((o) => (
-        <button
-          key={o.value}
-          type="button"
-          disabled={o.disabled}
-          onClick={() => onChange(o.value)}
-          className={`flex-1 whitespace-nowrap rounded-xl font-medium transition-all duration-200 disabled:opacity-40 ${
-            size === 'sm' ? 'text-xs px-2.5 py-1.5' : 'text-sm px-3 py-2'
-          } ${value === o.value ? 'bg-white dark:bg-background shadow-sm text-primary' : 'text-muted-foreground'}`}
-        >
-          {o.label}
-        </button>
-      ))}
+    <div role="tablist" className="flex p-[3px] bg-muted rounded-[12px] overflow-x-auto no-scrollbar">
+      {options.map((o) => {
+        const active = value === o.value;
+        return (
+          <button
+            key={o.value}
+            type="button"
+            role="tab"
+            aria-selected={active}
+            disabled={o.disabled}
+            onClick={() => onChange(o.value)}
+            className={`relative flex-1 whitespace-nowrap rounded-[9px] font-medium disabled:opacity-35 transition-colors duration-200 ${
+              size === 'sm' ? 'text-[13px] px-2.5 py-1.5' : 'text-[15px] px-3 py-2'
+            } ${active ? 'text-foreground' : 'text-muted-foreground'}`}
+          >
+            {active && (
+              <motion.span
+                layoutId={`seg-${id}`}
+                className="absolute inset-0 rounded-[9px] bg-white dark:bg-[hsl(150_14%_22%)] shadow-[0_1px_3px_rgba(0,0,0,0.12),0_0_0_0.5px_rgba(0,0,0,0.04)]"
+                transition={{ type: 'spring', bounce: 0, duration: 0.35 }}
+              />
+            )}
+            <span className="relative">{o.label}</span>
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -105,13 +126,13 @@ export function RegionPicker() {
         <select
           value={settings.regionId}
           onChange={(e) => update({ regionId: e.target.value })}
-          className="w-full appearance-none bg-white dark:bg-background border border-border rounded-2xl pl-9 pr-8 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-primary/40"
+          className="w-full appearance-none bg-muted/70 rounded-[14px] pl-9 pr-8 h-11 text-[15px] font-medium focus:outline-none focus:ring-2 focus:ring-primary/40"
         >
           {[...TZ_REGIONS].sort((a, b) => a.name.localeCompare(b.name)).map((r) => (
             <option key={r.id} value={r.id}>{r.name}</option>
           ))}
         </select>
-        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none text-xs">▾</span>
+        <ChevronDown className="w-4 h-4 absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
       </label>
       <button
         type="button"
