@@ -2,6 +2,9 @@ import { createRoot } from 'react-dom/client'
 import App from './App.tsx'
 import './index.css'
 import { databaseService } from './services/database';
+import { initSystemBars } from './lib/systemBars';
+
+initSystemBars();
 
 // Initialize database as early as possible
 (async () => {
