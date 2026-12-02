@@ -44,6 +44,18 @@
     --sidebar-accent-foreground: 145 60% 20%;
     --sidebar-border: 130 16% 82%;
     --sidebar-ring: 142 76% 36%;
+
+    /* System bar sizes. Android overrides these from native code
+       (src/lib/systemBars.ts); elsewhere env() is accurate. */
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+
+    /* Floating chrome (header, tab bar, sheets). */
+    --bar-bg: 120 30% 98% / 0.78;
+    --bar-edge: 0 0% 100% / 0.7;
+    --bar-hairline: 140 12% 50% / 0.16;
   }
 
   .dark {
