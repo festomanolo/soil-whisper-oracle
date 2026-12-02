@@ -261,9 +261,11 @@ export function SoilSourcePicker({ state }: { state: ReturnType<typeof useSoilIn
           {fmt(m.regionalNote, { region: soil.label ?? '' })}
         </p>
       )}
-      {(effective === 'sensor' || effective === 'saved') && (
-        <p className="text-xs text-muted-foreground">{m.probeNote}</p>
+      {effective !== 'regional' && (
+        <p className="text-[13px] leading-snug text-muted-foreground">{m.probeNote}</p>
       )}
+
+      <ManualReadingSheet open={sheet} onOpenChange={setSheet} />
     </div>
   );
 }
@@ -280,7 +282,7 @@ export function ShareBar({ onWhatsApp, onSms, onShare, onPdf }: {
     setBusy(key);
     try { await fn(); } finally { setBusy(null); }
   };
-  const btn = 'flex flex-col items-center justify-center gap-1 py-2.5 rounded-2xl text-xs font-medium transition-all active:scale-[0.97] disabled:opacity-60';
+  const btn = 'press flex flex-col items-center justify-center gap-1.5 h-[68px] rounded-[18px] text-xs font-medium disabled:opacity-60';
   const items = [
     onWhatsApp && { key: 'wa', label: m.whatsapp, icon: MessageCircle, fn: onWhatsApp },
     onSms && { key: 'sms', label: m.sms, icon: MessageSquareText, fn: onSms },
@@ -291,13 +293,13 @@ export function ShareBar({ onWhatsApp, onSms, onShare, onPdf }: {
     <div className={`grid gap-2 ${items.length === 3 ? 'grid-cols-4' : items.length === 2 ? 'grid-cols-3' : 'grid-cols-2'}`}>
       {items.map(({ key, label, icon: Icon, fn }) => (
         <button key={key} type="button" onClick={run(key, fn)} disabled={!!busy}
-          className={`${btn} bg-secondary text-secondary-foreground hover:bg-accent`}>
-          {busy === key ? <Loader2 className="w-5 h-5 animate-spin" /> : <Icon className="w-5 h-5" />}
+          className={`${btn} bg-card text-foreground shadow-[0_0_0_1px_hsl(var(--border)/0.7)]`}>
+          {busy === key ? <Loader2 className="w-5 h-5 animate-spin" /> : <Icon className="w-5 h-5 text-primary" />}
           {label}
         </button>
       ))}
       <button type="button" onClick={run('pdf', onPdf)} disabled={!!busy}
-        className={`${btn} bg-primary text-primary-foreground hover:bg-primary/90`}>
+        className={`${btn} bg-primary text-primary-foreground shadow-sm`}>
         {busy === 'pdf' ? <Loader2 className="w-5 h-5 animate-spin" /> : <FileDown className="w-5 h-5" />}
         {busy === 'pdf' ? m.preparing : m.savePdf}
       </button>
