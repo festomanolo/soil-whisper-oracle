@@ -1,7 +1,9 @@
 // Shared building blocks for the Mbolea Sahihi tab and the Crops page.
 
-import React, { useMemo, useState } from 'react';
-import { Crosshair, Loader2, MapPin, Share2, MessageCircle, MessageSquareText, FileDown } from 'lucide-react';
+import React, { useId, useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
+import { ChevronDown, ClipboardPen, Crosshair, Loader2, MapPin, Share2, MessageCircle, MessageSquareText, FileDown, Pencil } from 'lucide-react';
+import { ManualReadingSheet } from '../Dashboard/ManualReadings';
 import { TZ_REGIONS, type TzRegion } from '../../data/tz';
 import { useSensorData } from '../../context/SensorDataContext';
 import { useNotification } from '../../hooks/use-notification';
@@ -12,8 +14,9 @@ import { fmt, useMboleaT } from '../../i18n/mbolea';
 
 // ----------------------------------------------------------- surfaces ----
 
+/** Inset grouped card – the basic surface of the planner. */
 export const Panel = ({ children, className = '' }: { children: React.ReactNode; className?: string }) => (
-  <section className={`bg-white/80 dark:bg-card/80 backdrop-blur-xl rounded-[24px] p-4 sm:p-5 border border-border/60 shadow-sm ${className}`}>
+  <section className={`bg-card rounded-[22px] p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_0_0_1px_hsl(var(--border)/0.6)] ${className}`}>
     {children}
   </section>
 );
@@ -22,33 +25,58 @@ export const PanelTitle = ({ icon: Icon, children, aside }: {
   icon?: React.ComponentType<{ className?: string }>; children: React.ReactNode; aside?: React.ReactNode;
 }) => (
   <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 mb-3">
-    <h2 className="text-base font-semibold flex items-center gap-2 min-w-0">
-      {Icon && <Icon className="w-4 h-4 text-primary flex-shrink-0" />}
+    <h2 className="text-[17px] font-semibold tracking-[-0.01em] flex items-center gap-2.5 min-w-0">
+      {Icon && (
+        <span className="w-7 h-7 rounded-[9px] bg-primary/15 text-primary flex items-center justify-center flex-shrink-0">
+          <Icon className="w-4 h-4" />
+        </span>
+      )}
       <span>{children}</span>
     </h2>
     {aside && <div className="flex-shrink-0">{aside}</div>}
   </div>
 );
 
-/** Pill-style segmented control. */
+/** Small caps-free section label that sits above a group, iOS style. */
+export const SectionLabel = ({ children, aside }: { children: React.ReactNode; aside?: React.ReactNode }) => (
+  <div className="flex items-end justify-between gap-3 px-1 pb-2">
+    <h2 className="text-[20px] font-bold tracking-[-0.02em]">{children}</h2>
+    {aside}
+  </div>
+);
+
+/** Segmented control. The thumb glides between options on a critically damped spring. */
 export function Segmented<T extends string>({ value, options, onChange, size = 'md' }: {
   value: T; options: { value: T; label: string; disabled?: boolean }[]; onChange: (v: T) => void; size?: 'sm' | 'md';
 }) {
+  const id = useId();
   return (
-    <div className="flex gap-1 p-1 bg-muted/70 rounded-2xl overflow-x-auto no-scrollbar">
-      {options.map((o) => (
-        <button
-          key={o.value}
-          type="button"
-          disabled={o.disabled}
-          onClick={() => onChange(o.value)}
-          className={`flex-1 whitespace-nowrap rounded-xl font-medium transition-all duration-200 disabled:opacity-40 ${
-            size === 'sm' ? 'text-xs px-2.5 py-1.5' : 'text-sm px-3 py-2'
-          } ${value === o.value ? 'bg-white dark:bg-background shadow-sm text-primary' : 'text-muted-foreground'}`}
-        >
-          {o.label}
-        </button>
-      ))}
+    <div role="tablist" className="flex p-[3px] bg-muted rounded-[12px] overflow-x-auto no-scrollbar">
+      {options.map((o) => {
+        const active = value === o.value;
+        return (
+          <button
+            key={o.value}
+            type="button"
+            role="tab"
+            aria-selected={active}
+            disabled={o.disabled}
+            onClick={() => onChange(o.value)}
+            className={`relative flex-1 whitespace-nowrap rounded-[9px] font-medium disabled:opacity-35 transition-colors duration-200 ${
+              size === 'sm' ? 'text-[13px] px-2.5 py-1.5' : 'text-[15px] px-3 py-2'
+            } ${active ? 'text-foreground' : 'text-muted-foreground'}`}
+          >
+            {active && (
+              <motion.span
+                layoutId={`seg-${id}`}
+                className="absolute inset-0 rounded-[9px] bg-white dark:bg-[hsl(150_14%_22%)] shadow-[0_1px_3px_rgba(0,0,0,0.12),0_0_0_0.5px_rgba(0,0,0,0.04)]"
+                transition={{ type: 'spring', bounce: 0, duration: 0.35 }}
+              />
+            )}
+            <span className="relative">{o.label}</span>
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -98,13 +126,13 @@ export function RegionPicker() {
         <select
           value={settings.regionId}
           onChange={(e) => update({ regionId: e.target.value })}
-          className="w-full appearance-none bg-white dark:bg-background border border-border rounded-2xl pl-9 pr-8 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-primary/40"
+          className="w-full appearance-none bg-muted/70 rounded-[14px] pl-9 pr-8 h-11 text-[15px] font-medium focus:outline-none focus:ring-2 focus:ring-primary/40"
         >
           {[...TZ_REGIONS].sort((a, b) => a.name.localeCompare(b.name)).map((r) => (
             <option key={r.id} value={r.id}>{r.name}</option>
           ))}
         </select>
-        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none text-xs">▾</span>
+        <ChevronDown className="w-4 h-4 absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
       </label>
       <button
         type="button"
@@ -112,7 +140,7 @@ export function RegionPicker() {
         disabled={busy}
         title={m.useGps}
         aria-label={m.useGps}
-        className="flex-shrink-0 w-11 h-11 rounded-2xl border border-border bg-white dark:bg-background flex items-center justify-center text-primary hover:bg-primary/5 disabled:opacity-60"
+        className="press flex-shrink-0 w-11 h-11 rounded-[14px] bg-primary/15 flex items-center justify-center text-primary disabled:opacity-60"
       >
         {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Crosshair className="w-4 h-4" />}
       </button>
@@ -122,14 +150,12 @@ export function RegionPicker() {
 
 // ---------------------------------------------------------------- soil ----
 
-export interface ManualSoil { ph: string; n: string; p: string; k: string }
-
 const SOURCE_KEY = 'mbolea.soilSource';
 
 /** Chooses where soil numbers come from and returns a normalised SoilInput. */
 export function useSoilInput(region: TzRegion) {
   const m = useMboleaT();
-  const { soilHealth, isConnected } = useSensorData();
+  const { soilHealth, isConnected, manualReading } = useSensorData();
   const saved = useMemo(loadSavedAnalyses, []);
   const [source, setSourceState] = useState<SoilSource>(() => {
     try {
@@ -139,7 +165,6 @@ export function useSoilInput(region: TzRegion) {
     return saved.length ? 'saved' : 'regional';
   });
   const [savedId, setSavedId] = useState<number | undefined>(saved[0]?.id);
-  const [manual, setManual] = useState<ManualSoil>({ ph: '', n: '', p: '', k: '' });
 
   const setSource = (s: SoilSource) => {
     setSourceState(s);
@@ -150,7 +175,7 @@ export function useSoilInput(region: TzRegion) {
   const effective: SoilSource =
     source === 'sensor' && !isConnected ? (saved.length ? 'saved' : 'regional')
       : source === 'saved' && !saved.length ? 'regional'
-        : source === 'manual' && !(parseFloat(manual.ph) > 0) ? 'regional'
+        : source === 'manual' && !manualReading ? 'regional'
           : source;
 
   const soil: SoilInput = useMemo(() => {
@@ -160,36 +185,24 @@ export function useSoilInput(region: TzRegion) {
       const a = saved.find((x) => x.id === savedId) ?? saved[0];
       return fromAnalysis(a);
     }
-    if (effective === 'manual') {
-      const n = (v: string) => (v.trim() === '' || Number.isNaN(parseFloat(v)) ? undefined : parseFloat(v));
+    if (effective === 'manual' && manualReading) {
+      const d = manualReading.data;
       return {
-        source: 'manual', label: m.sources.manual, ph: parseFloat(manual.ph),
-        nitrogen: n(manual.n), phosphorus: n(manual.p), potassium: n(manual.k),
+        source: 'manual', label: manualReading.name, ph: d.ph,
+        nitrogen: d.nitrogen, phosphorus: d.phosphorus, potassium: d.potassium,
         clayPct: region.soil?.clayPct, organicCarbonGkg: region.soil?.organicCarbonGkg,
       };
     }
     return regional;
-  }, [effective, soilHealth, saved, savedId, manual, region, m]);
+  }, [effective, soilHealth, saved, savedId, manualReading, region, m]);
 
-  return { soil, source, effective, setSource, saved, savedId, setSavedId, manual, setManual, sensorAvailable: isConnected };
+  return { soil, source, effective, setSource, saved, savedId, setSavedId, manualReading, sensorAvailable: isConnected };
 }
 
 export function SoilSourcePicker({ state }: { state: ReturnType<typeof useSoilInput> }) {
   const m = useMboleaT();
-  const { source, effective, setSource, saved, savedId, setSavedId, manual, setManual, sensorAvailable, soil } = state;
-
-  const field = (key: keyof ManualSoil, label: string, placeholder: string) => (
-    <label className="block">
-      <span className="text-xs text-muted-foreground">{label}</span>
-      <input
-        inputMode="decimal"
-        value={manual[key]}
-        placeholder={placeholder}
-        onChange={(e) => setManual({ ...manual, [key]: e.target.value.replace(',', '.') })}
-        className="mt-1 w-full bg-white dark:bg-background border border-border rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
-      />
-    </label>
-  );
+  const { source, effective, setSource, saved, savedId, setSavedId, manualReading, sensorAvailable, soil } = state;
+  const [sheet, setSheet] = useState(false);
 
   return (
     <div className="space-y-3">
@@ -206,36 +219,53 @@ export function SoilSourcePicker({ state }: { state: ReturnType<typeof useSoilIn
       />
 
       {source === 'saved' && saved.length > 0 && (
-        <select
-          value={savedId}
-          onChange={(e) => setSavedId(Number(e.target.value))}
-          className="w-full bg-white dark:bg-background border border-border rounded-xl px-3 py-2 text-sm"
-        >
-          {saved.map((a) => (
-            <option key={a.id} value={a.id}>
-              {a.name} · {new Date(a.timestamp).toLocaleDateString()} · pH {a.averageData.ph.toFixed(1)}
-            </option>
-          ))}
-        </select>
+        <label className="relative block">
+          <select
+            value={savedId}
+            onChange={(e) => setSavedId(Number(e.target.value))}
+            className="w-full appearance-none bg-muted/70 rounded-[14px] px-3 pr-8 h-11 text-[15px]"
+          >
+            {saved.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.name} · {new Date(a.timestamp).toLocaleDateString()} · pH {a.averageData.ph.toFixed(1)}
+              </option>
+            ))}
+          </select>
+          <ChevronDown className="w-4 h-4 absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+        </label>
       )}
 
       {source === 'manual' && (
-        <div className="grid grid-cols-2 gap-2">
-          {field('ph', m.ph, '5.8')}
-          {field('n', `${m.nitrogen} ${m.mgkg}`, '—')}
-          {field('p', `${m.phosphorus} ${m.mgkg}`, '—')}
-          {field('k', `${m.potassium} ${m.mgkg}`, '—')}
-        </div>
+        <button
+          type="button"
+          onClick={() => setSheet(true)}
+          className="press w-full flex items-center gap-3 bg-muted/70 rounded-[14px] px-3 py-2.5 text-left"
+        >
+          <span className="w-8 h-8 rounded-[10px] bg-primary/15 text-primary flex items-center justify-center flex-shrink-0">
+            <ClipboardPen className="w-4 h-4" />
+          </span>
+          <span className="flex-1 min-w-0">
+            <span className="block text-[15px] font-medium truncate">{manualReading ? manualReading.name : m.manual.add}</span>
+            <span className="block text-xs text-muted-foreground truncate">
+              {manualReading
+                ? `pH ${manualReading.data.ph.toFixed(1)} · N ${manualReading.data.nitrogen.toFixed(0)} · P ${manualReading.data.phosphorus.toFixed(0)} · K ${manualReading.data.potassium.toFixed(0)}`
+                : m.manual.subtitle}
+            </span>
+          </span>
+          <Pencil className="w-4 h-4 text-primary flex-shrink-0" />
+        </button>
       )}
 
       {effective === 'regional' && (
-        <p className="text-xs text-muted-foreground bg-secondary/60 rounded-xl p-2.5">
+        <p className="text-[13px] leading-snug text-muted-foreground">
           {fmt(m.regionalNote, { region: soil.label ?? '' })}
         </p>
       )}
-      {(effective === 'sensor' || effective === 'saved') && (
-        <p className="text-xs text-muted-foreground">{m.probeNote}</p>
+      {effective !== 'regional' && (
+        <p className="text-[13px] leading-snug text-muted-foreground">{m.probeNote}</p>
       )}
+
+      <ManualReadingSheet open={sheet} onOpenChange={setSheet} />
     </div>
   );
 }
@@ -252,7 +282,7 @@ export function ShareBar({ onWhatsApp, onSms, onShare, onPdf }: {
     setBusy(key);
     try { await fn(); } finally { setBusy(null); }
   };
-  const btn = 'flex flex-col items-center justify-center gap-1 py-2.5 rounded-2xl text-xs font-medium transition-all active:scale-[0.97] disabled:opacity-60';
+  const btn = 'press flex flex-col items-center justify-center gap-1.5 h-[68px] rounded-[18px] text-xs font-medium disabled:opacity-60';
   const items = [
     onWhatsApp && { key: 'wa', label: m.whatsapp, icon: MessageCircle, fn: onWhatsApp },
     onSms && { key: 'sms', label: m.sms, icon: MessageSquareText, fn: onSms },
@@ -263,13 +293,13 @@ export function ShareBar({ onWhatsApp, onSms, onShare, onPdf }: {
     <div className={`grid gap-2 ${items.length === 3 ? 'grid-cols-4' : items.length === 2 ? 'grid-cols-3' : 'grid-cols-2'}`}>
       {items.map(({ key, label, icon: Icon, fn }) => (
         <button key={key} type="button" onClick={run(key, fn)} disabled={!!busy}
-          className={`${btn} bg-secondary text-secondary-foreground hover:bg-accent`}>
-          {busy === key ? <Loader2 className="w-5 h-5 animate-spin" /> : <Icon className="w-5 h-5" />}
+          className={`${btn} bg-card text-foreground shadow-[0_0_0_1px_hsl(var(--border)/0.7)]`}>
+          {busy === key ? <Loader2 className="w-5 h-5 animate-spin" /> : <Icon className="w-5 h-5 text-primary" />}
           {label}
         </button>
       ))}
       <button type="button" onClick={run('pdf', onPdf)} disabled={!!busy}
-        className={`${btn} bg-primary text-primary-foreground hover:bg-primary/90`}>
+        className={`${btn} bg-primary text-primary-foreground shadow-sm`}>
         {busy === 'pdf' ? <Loader2 className="w-5 h-5 animate-spin" /> : <FileDown className="w-5 h-5" />}
         {busy === 'pdf' ? m.preparing : m.savePdf}
       </button>

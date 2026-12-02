@@ -41,7 +41,25 @@ interface SensorContextType {
   disableBurstMode: () => void;
   isBurstMode: boolean;
   dataUpdateRate: number; // Updates per second
+  /** Readings the farmer typed in (lab, council test or handheld meter). */
+  manualReading: ManualReading | null;
+  applyManualReading: (data: SoilHealthData, name: string) => void;
+  clearManualReading: () => void;
 }
+
+export type ManualReading = { data: SoilHealthData; name: string; at: number };
+
+const MANUAL_KEY = 'manualReading';
+
+export const loadManualReading = (): ManualReading | null => {
+  try {
+    const raw = localStorage.getItem(MANUAL_KEY);
+    const r = raw ? JSON.parse(raw) : null;
+    return r && r.data && typeof r.data.ph === 'number' ? r : null;
+  } catch {
+    return null;
+  }
+};
 
 const defaultSoilHealth: SoilHealthData = {
   moisture: 65,
@@ -108,6 +126,25 @@ export const SensorDataProvider = ({ children }: SensorDataProviderProps) => {
   // ULTRA-RAPID: Burst mode state management
   const [isBurstMode, setIsBurstMode] = useState(false);
   const [dataUpdateRate, setDataUpdateRate] = useState(0.33); // 0.33 updates per second (every 3 seconds) - ESP8266 friendly
+  const [manualReading, setManualReading] = useState<ManualReading | null>(loadManualReading);
+
+  // With no sensor, the app shows the farmer's own readings instead of simulated numbers.
+  useEffect(() => {
+    if (manualReading && !isConnected) setSoilHealth(manualReading.data);
+  }, [manualReading, isConnected]);
+
+  const applyManualReading = (data: SoilHealthData, name: string) => {
+    const r: ManualReading = { data, name, at: Date.now() };
+    try { localStorage.setItem(MANUAL_KEY, JSON.stringify(r)); } catch { /* ignore */ }
+    setManualReading(r);
+    setSoilHealth(data);
+    setLastUpdate(new Date());
+  };
+
+  const clearManualReading = () => {
+    try { localStorage.removeItem(MANUAL_KEY); } catch { /* ignore */ }
+    setManualReading(null);
+  };
   
   console.log('[SensorDataContext] Initial ESP32 IP:', esp32Service.getIP());
   
@@ -148,8 +185,13 @@ export const SensorDataProvider = ({ children }: SensorDataProviderProps) => {
         }
       } else {
         console.log('[SensorDataContext] No ESP32 data, falling back to offline mode');
+        const manual = loadManualReading();
         // Fall back to offline mode
         try {
+          if (manual) {
+            setSoilHealth(manual.data);
+            setIsOfflineMode(true);
+          } else {
           const offlineData = await offlineStorage.getLatestSensorData();
           if (offlineData) {
             console.log('[SensorDataContext] Using offline data:', offlineData);
@@ -168,6 +210,7 @@ export const SensorDataProvider = ({ children }: SensorDataProviderProps) => {
               temperature: Math.max(10, Math.min(35, prev.temperature + (Math.random() * 1 - 0.5))),
             }));
             setIsOfflineMode(true);
+          }
           }
         } catch (offlineError) {
           console.error('[SensorDataContext] Offline mode failed:', offlineError);
@@ -402,6 +445,9 @@ export const SensorDataProvider = ({ children }: SensorDataProviderProps) => {
         disableBurstMode,
         isBurstMode,
         dataUpdateRate,
+        manualReading,
+        applyManualReading,
+        clearManualReading,
       }}
     >
       {children}

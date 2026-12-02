@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import DashboardLayout from '../components/Layout/DashboardLayout';
 import SoilHealthMetrics from '../components/Dashboard/SoilHealthMetrics';
 import ESP32Connection from '../components/Dashboard/ESP32Connection';
+import { ManualReadingsCard } from '../components/Dashboard/ManualReadings';
 import { addScrollRevealToPage } from '../utils/scrollReveal';
 import { useLanguage } from '../context/LanguageContext';
 import { translations } from '../translations';
@@ -25,6 +26,9 @@ const SoilHealth = () => {
         
         <div className="reveal-on-scroll">
           <SoilHealthMetrics />
+        </div>
+        <div className="reveal-on-scroll">
+          <ManualReadingsCard />
         </div>
         <div className="reveal-on-scroll">
           <ESP32Connection />

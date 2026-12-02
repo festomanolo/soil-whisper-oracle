@@ -1,14 +1,14 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useSearchParams } from 'react-router-dom';
 import {
-  AlertTriangle, BadgeCheck, CalendarDays, CloudRain, FlaskConical, Info, Lightbulb, Minus, Plus,
+  AlertTriangle, BadgeCheck, CalendarDays, CloudRain, Droplets, FlaskConical, Info, Lightbulb, Minus, Plus,
   Receipt, ShieldCheck, Sprout, Tractor, TrendingUp,
 } from 'lucide-react';
 import DashboardLayout from '../components/Layout/DashboardLayout';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/UI/tabs';
 import { Switch } from '../components/UI/switch';
 import {
-  Meter, Panel, PanelTitle, RegionPicker, Segmented, SoilSourcePicker, ShareBar, levelTone, useSoilInput,
+  Meter, Panel, PanelTitle, RegionPicker, SectionLabel, Segmented, SoilSourcePicker, ShareBar, levelTone, useSoilInput,
 } from '../components/Mbolea/shared';
 import {
   CROP_BY_ID, FERTILIZERS, FERTILIZER_PRICE_SOURCE, MARKET_PRICES, TZ_CROPS,
@@ -35,27 +35,29 @@ function AreaStepper({ value, onChange }: { value: number; onChange: (v: number)
   const [text, setText] = useState(String(value));
   useEffect(() => setText(String(value)), [value]);
   const set = (v: number) => onChange(Math.max(0.25, Math.min(500, Math.round(v * 4) / 4)));
+  const step = 'press w-11 h-9 flex items-center justify-center text-foreground disabled:opacity-30';
   return (
-    <div className="flex items-center gap-2">
-      <button type="button" aria-label="-" onClick={() => set(value - (value > 2 ? 1 : 0.5))}
-        className="w-11 h-11 rounded-2xl bg-secondary text-secondary-foreground flex items-center justify-center active:scale-95">
-        <Minus className="w-4 h-4" />
-      </button>
-      <div className="flex-1 flex items-baseline justify-center gap-1.5 bg-white dark:bg-background border border-border rounded-2xl h-11">
+    <div className="flex items-center gap-3">
+      <div className="flex items-baseline gap-1">
         <input
           inputMode="decimal"
           value={text}
           onChange={(e) => setText(e.target.value.replace(',', '.'))}
           onBlur={() => { const v = parseFloat(text); if (v > 0) set(v); else setText(String(value)); }}
-          className="w-16 text-center bg-transparent text-lg font-bold focus:outline-none"
+          className="w-14 text-right bg-transparent text-[17px] font-semibold tabular focus:outline-none"
           aria-label={m.area}
         />
-        <span className="text-sm text-muted-foreground">{value === 1 ? m.acre : m.acres}</span>
+        <span className="text-[15px] text-muted-foreground">{value === 1 ? m.acre : m.acres}</span>
       </div>
-      <button type="button" aria-label="+" onClick={() => set(value + (value >= 2 ? 1 : 0.5))}
-        className="w-11 h-11 rounded-2xl bg-secondary text-secondary-foreground flex items-center justify-center active:scale-95">
-        <Plus className="w-4 h-4" />
-      </button>
+      <div className="flex items-center bg-muted rounded-[10px]">
+        <button type="button" aria-label="-" disabled={value <= 0.25} onClick={() => set(value - (value > 2 ? 1 : 0.5))} className={step}>
+          <Minus className="w-4 h-4" />
+        </button>
+        <span className="w-px h-5 bg-border" />
+        <button type="button" aria-label="+" onClick={() => set(value + (value >= 2 ? 1 : 0.5))} className={step}>
+          <Plus className="w-4 h-4" />
+        </button>
+      </div>
     </div>
   );
 }
@@ -71,12 +73,13 @@ function CropChips({ ranked, value, onChange }: { ranked: CropSuitability[]; val
             key={r.crop.id}
             type="button"
             onClick={() => onChange(r.crop.id)}
-            className={`flex-shrink-0 rounded-2xl px-3 py-2 text-left border transition-all ${
-              active ? 'bg-primary text-primary-foreground border-primary shadow-md' : 'bg-white dark:bg-background border-border'
+            aria-pressed={active}
+            className={`press flex-shrink-0 rounded-[14px] px-3.5 py-2 text-left transition-colors duration-200 ${
+              active ? 'bg-primary text-primary-foreground shadow-sm' : 'bg-muted/70 text-foreground'
             }`}
           >
-            <div className="text-sm font-semibold whitespace-nowrap">{r.crop.name[lang]}</div>
-            <div className={`text-[11px] ${active ? 'text-primary-foreground/80' : 'text-muted-foreground'}`}>{r.score}%</div>
+            <div className="text-[15px] font-semibold whitespace-nowrap">{r.crop.name[lang]}</div>
+            <div className={`text-xs tabular ${active ? 'text-primary-foreground/80' : 'text-muted-foreground'}`}>{r.score}% fit</div>
           </button>
         );
       })}
@@ -84,27 +87,28 @@ function CropChips({ ranked, value, onChange }: { ranked: CropSuitability[]; val
   );
 }
 
-function PlanLine({ index, title, product, timing, kg, bags, cost, perPlant, highlight }: {
+function PlanLine({ index, title, product, timing, kg, bags, cost, perPlant, highlight, last }: {
   index: number; title: string; product: string; timing: string; kg: string; bags: string; cost: string;
-  perPlant?: string | null; highlight?: boolean;
+  perPlant?: string | null; highlight?: boolean; last?: boolean;
 }) {
   const m = useMboleaT();
   return (
-    <li className="relative pl-10">
-      <span className={`absolute left-0 top-0.5 w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${
+    <li className="relative pl-11 pb-5 last:pb-0">
+      {!last && <span className="absolute left-[13px] top-8 bottom-0 w-px bg-border" aria-hidden />}
+      <span className={`absolute left-0 top-0 w-7 h-7 rounded-full flex items-center justify-center text-[13px] font-semibold tabular ${
         highlight ? 'bg-lime-200 text-lime-900 dark:bg-lime-800 dark:text-lime-100' : 'bg-primary text-primary-foreground'
       }`}>{index}</span>
-      <div className="text-[11px] uppercase tracking-wide text-muted-foreground font-semibold">{title}</div>
-      <div className="flex items-start justify-between gap-3">
+      <div className="text-[13px] text-muted-foreground font-medium">{title}</div>
+      <div className="flex items-start justify-between gap-3 mt-0.5">
         <div className="min-w-0">
-          <div className="font-semibold leading-snug">{product}</div>
-          <div className="text-xs text-muted-foreground mt-0.5">{timing}</div>
-          {perPlant && <div className="text-xs text-primary mt-0.5">{perPlant}</div>}
+          <div className="text-[17px] font-semibold leading-snug tracking-[-0.01em]">{product}</div>
+          <div className="text-[13px] text-muted-foreground mt-1 leading-snug">{timing}</div>
+          {perPlant && <div className="text-[13px] text-primary font-medium mt-1">{perPlant}</div>}
         </div>
         <div className="text-right flex-shrink-0">
-          <div className="font-bold text-lg leading-none">{bags}<span className="text-xs font-medium text-muted-foreground ml-1">{m.bags}</span></div>
-          <div className="text-xs text-muted-foreground mt-1">{kg} {m.kg}</div>
-          <div className="text-xs font-medium mt-0.5">{cost}</div>
+          <div className="text-[22px] font-bold leading-none tabular tracking-[-0.02em]">{bags}<span className="text-xs font-medium text-muted-foreground ml-1">{m.bags}</span></div>
+          <div className="text-xs text-muted-foreground mt-1.5 tabular">{kg} {m.kg}</div>
+          <div className="text-[13px] font-semibold mt-0.5 tabular">{cost}</div>
         </div>
       </div>
     </li>
@@ -125,35 +129,42 @@ function PlanResult({ p, suitability, useSubsidy, onToggleSubsidy }: {
 
   let step = 0;
   const title = `${m.appName} – ${crop}`;
+  const totalBags = p.lines.reduce((a, l) => a + l.bags, 0) + (p.lime?.bags ?? 0);
+  const lineCount = p.lines.length + (p.lime ? 1 : 0);
 
   return (
     <div className="space-y-4">
-      {/* Cost hero */}
-      <section className="rounded-[28px] p-5 text-white bg-gradient-to-br from-green-600 via-green-700 to-emerald-800 shadow-lg shadow-green-900/20">
-        <div className="text-sm text-white/80">{m.yourPlan}</div>
-        <div className="text-xs text-white/70 mt-0.5">
-          {fmt(m.planFor, { crop, area: num(p.areaAcres, 2), unit: m.acres, region: p.region.name })}
-        </div>
-        <div className="mt-4 flex items-end justify-between gap-3">
-          <div>
-            <div className="text-xs text-white/70">{m.totalCost}</div>
-            <div className="text-3xl font-bold tracking-tight">{tsh(p.totalCost)}</div>
+      {/* Cost hero – the one number that matters, set large. */}
+      <section className="relative overflow-hidden rounded-[28px] p-5 text-white bg-[linear-gradient(160deg,#16a34a_0%,#15803d_55%,#14532d_100%)] shadow-[0_12px_32px_-12px_rgba(21,128,61,0.55)]">
+        <div aria-hidden className="absolute -right-16 -top-20 w-56 h-56 rounded-full bg-white/10 blur-2xl" />
+        <div className="relative">
+          <div className="text-[13px] font-medium text-white/75">{m.yourPlan}</div>
+          <div className="text-[15px] font-semibold mt-0.5">
+            {fmt(m.planFor, { crop, area: num(p.areaAcres, 2), unit: m.acres, region: p.region.name })}
           </div>
-          {p.economics && suitability >= 35 && (
-            <div className="text-right">
-              <div className="text-xs text-white/70">{m.vcrLabel}</div>
-              <div className="text-2xl font-bold">TSh {num(vcr, 1)}</div>
+          <div className="mt-5 text-[13px] text-white/75">{m.totalCost}</div>
+          <div className="text-[40px] font-bold display-tight tabular">{tsh(p.totalCost)}</div>
+          <div className="mt-4 grid grid-cols-2 gap-2">
+            <div className="rounded-2xl bg-white/12 px-3 py-2.5">
+              <div className="text-[11px] text-white/70">{m.shoppingList}</div>
+              <div className="text-lg font-semibold tabular">{num(totalBags, 1)} <span className="text-[13px] font-medium text-white/75">{m.bags}</span></div>
             </div>
-          )}
+            {p.economics && suitability >= 35 ? (
+              <div className="rounded-2xl bg-white/12 px-3 py-2.5">
+                <div className="text-[11px] text-white/70 truncate">{m.vcrLabel}</div>
+                <div className="text-lg font-semibold tabular">TSh {num(vcr, 1)}</div>
+              </div>
+            ) : <div />}
+          </div>
+          <label className="mt-3 flex items-center justify-between rounded-2xl bg-black/10 px-3 h-11">
+            <span className="text-[15px] font-medium">{useSubsidy ? m.subsidised : m.marketPrices}</span>
+            <Switch checked={useSubsidy} onCheckedChange={onToggleSubsidy} aria-label={m.useSubsidy} />
+          </label>
         </div>
-        <label className="mt-4 flex items-center justify-between bg-white/10 rounded-2xl px-3 py-2">
-          <span className="text-sm">{useSubsidy ? m.subsidised : m.marketPrices}</span>
-          <Switch checked={useSubsidy} onCheckedChange={onToggleSubsidy} aria-label={m.useSubsidy} />
-        </label>
       </section>
 
       {suitability < 35 && (
-        <Panel className="border-lime-300 dark:border-lime-800 bg-lime-50/90 dark:bg-lime-950/40">
+        <Panel className="!bg-lime-50 dark:!bg-lime-950/40">
           <div className="flex gap-3 text-sm">
             <AlertTriangle className="w-5 h-5 text-lime-700 dark:text-lime-300 flex-shrink-0 mt-0.5" />
             <p>{fmt(m.poorFit, { crop, region: p.region.name, score: suitability })}</p>
@@ -162,7 +173,7 @@ function PlanResult({ p, suitability, useSubsidy, onToggleSubsidy }: {
       )}
 
       {p.lime && (
-        <Panel className="border-lime-300 dark:border-lime-800 bg-lime-50/90 dark:bg-lime-950/40">
+        <Panel className="!bg-lime-50 dark:!bg-lime-950/40">
           <div className="flex gap-3">
             <AlertTriangle className="w-5 h-5 text-lime-700 dark:text-lime-300 flex-shrink-0 mt-0.5" />
             <div className="text-sm">
@@ -187,16 +198,17 @@ function PlanResult({ p, suitability, useSubsidy, onToggleSubsidy }: {
         }>
           {m.shoppingList}
         </PanelTitle>
-        <p className="text-xs text-muted-foreground -mt-1 mb-4">{m.showDealer}</p>
+        <p className="text-[13px] text-muted-foreground -mt-1 mb-5">{m.showDealer}</p>
 
         {p.noRecommendation && <p className="text-sm text-muted-foreground mb-3">{fmt(m.noRec, { crop })}</p>}
 
-        <ol className="space-y-4">
+        <ol>
           {p.lime && (
             <PlanLine
               index={++step} highlight title={m.stages.preplant}
               product={lang === 'sw' ? FERTILIZERS.lime.sw : FERTILIZERS.lime.name}
               timing={m.limeWhen} kg={num(p.lime.kgTotal)} bags={num(p.lime.bags, 1)} cost={tsh(p.lime.cost)}
+              last={lineCount === 1}
             />
           )}
           {p.lines.map((l) => {
@@ -210,19 +222,20 @@ function PlanResult({ p, suitability, useSubsidy, onToggleSubsidy }: {
                 timing={timing(l.stage)}
                 kg={num(l.kgTotal, 1)} bags={num(l.bags, 1)} cost={tsh(l.cost)}
                 perPlant={l.gramsPerPlant ? fmt(m.perPlant, { g: num(l.gramsPerPlant, 1), caps: num(l.gramsPerPlant / GRAMS_PER_CAP, 1) }) : null}
+                last={step === lineCount}
               />
             );
           })}
         </ol>
 
         {p.soil.ph < 5.5 && p.lines.length > 0 && (
-          <p className="text-xs text-muted-foreground mt-4 bg-secondary/60 rounded-xl p-2.5">{m.acidChoice}</p>
+          <p className="text-[13px] text-muted-foreground mt-5 bg-muted/70 rounded-[14px] p-3">{m.acidChoice}</p>
         )}
 
         {p.crop.nutrients && (
           <div className="mt-4 pt-4 border-t border-border/60">
             <div className="text-xs text-muted-foreground mb-2">{m.nutrients}</div>
-            <div className="grid grid-cols-4 text-sm gap-y-1">
+            <div className="grid grid-cols-4 text-[15px] gap-y-1.5 tabular">
               <span />
               <span className="text-center font-medium">N</span>
               <span className="text-center font-medium">P₂O₅</span>
@@ -245,13 +258,13 @@ function PlanResult({ p, suitability, useSubsidy, onToggleSubsidy }: {
         <Panel>
           <PanelTitle icon={TrendingUp}>{m.expectedReturn}</PanelTitle>
           <div className="grid grid-cols-2 gap-3">
-            <div className="bg-secondary/60 rounded-2xl p-3">
+            <div className="bg-muted/70 rounded-[16px] p-3">
               <div className="text-xs text-muted-foreground">{m.extraHarvest}</div>
-              <div className="text-lg font-bold">~{num(p.economics.extraYieldKg)} {m.kg}</div>
+              <div className="text-[22px] font-bold tabular tracking-[-0.02em]">~{num(p.economics.extraYieldKg)} <span className="text-[13px] font-medium text-muted-foreground">{m.kg}</span></div>
             </div>
-            <div className="bg-secondary/60 rounded-2xl p-3">
+            <div className="bg-muted/70 rounded-[16px] p-3">
               <div className="text-xs text-muted-foreground">{m.extraIncome}</div>
-              <div className="text-lg font-bold">~{tsh(p.economics.extraIncome)}</div>
+              <div className="text-[22px] font-bold tabular tracking-[-0.02em]">~{tsh(p.economics.extraIncome)}</div>
             </div>
           </div>
           <div className="mt-3 flex items-center gap-2 text-sm">
@@ -269,7 +282,7 @@ function PlanResult({ p, suitability, useSubsidy, onToggleSubsidy }: {
 
       <Panel>
         <PanelTitle icon={Lightbulb}>{m.tips}</PanelTitle>
-        <ul className="space-y-2 text-sm">
+        <ul className="space-y-3 text-[15px] leading-snug">
           {p.crop.tips[lang].map((tip) => (
             <li key={tip} className="flex gap-2"><Sprout className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />{tip}</li>
           ))}
@@ -315,54 +328,65 @@ function PlanTab({ region, ranked, cropId, setCropId, soilState }: {
   const r = prescription.reading;
 
   return (
-    <div className="space-y-4">
-      <Panel>
-        <PanelTitle icon={Tractor}>{m.farm}</PanelTitle>
-        <div className="space-y-3">
-          <RegionPicker />
-          <div>
-            <div className="text-xs text-muted-foreground mb-1.5">{m.area}</div>
+    <div className="space-y-7">
+      <div>
+        <SectionLabel>{m.farm}</SectionLabel>
+        <div className="bg-card rounded-[22px] shadow-[0_1px_2px_rgba(0,0,0,0.04),0_0_0_1px_hsl(var(--border)/0.6)] divide-y divide-border/70">
+          <div className="p-3"><RegionPicker /></div>
+          <div className="flex items-center justify-between gap-3 px-4 py-2.5">
+            <span className="flex items-center gap-2.5 text-[15px] font-medium"><Tractor className="w-4 h-4 text-primary" />{m.area}</span>
             <AreaStepper value={settings.areaAcres} onChange={(v) => update({ areaAcres: v })} />
           </div>
-          <div>
-            <div className="text-xs text-muted-foreground mb-1.5">{m.pickCrop}</div>
-            <CropChips ranked={ranked} value={cropId} onChange={setCropId} />
+          <div className="py-3">
+            <div className="px-4 text-[13px] text-muted-foreground mb-2">{m.pickCrop}</div>
+            <div className="px-3"><CropChips ranked={ranked} value={cropId} onChange={setCropId} /></div>
           </div>
-          <label className="flex items-center justify-between gap-3 bg-muted/50 rounded-2xl px-3 py-2.5">
-            <div>
-              <div className="text-sm font-medium">{m.irrigated}</div>
-              <div className="text-[11px] text-muted-foreground">{m.irrigatedHint}</div>
-            </div>
+          <label className="flex items-center justify-between gap-3 px-4 py-3">
+            <span className="flex items-start gap-2.5 min-w-0">
+              <Droplets className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" />
+              <span>
+                <span className="block text-[15px] font-medium">{m.irrigated}</span>
+                <span className="block text-[13px] text-muted-foreground leading-snug">{m.irrigatedHint}</span>
+              </span>
+            </span>
             <Switch checked={settings.irrigated} onCheckedChange={(v) => update({ irrigated: v })} />
           </label>
         </div>
-      </Panel>
+      </div>
 
-      <Panel>
-        <PanelTitle icon={FlaskConical}>{m.soilData}</PanelTitle>
-        <SoilSourcePicker state={soilState} />
-        <div className="flex flex-wrap gap-1.5 mt-3">
-          <span className={`text-xs px-2 py-1 rounded-full font-medium ${levelTone(r.ph.value < 5.5 ? 'low' : 'medium')}`}>
-            pH {r.ph.value.toFixed(1)} · {m.phClasses[r.ph.class]}
-          </span>
-          <span className={`text-xs px-2 py-1 rounded-full font-medium ${levelTone(r.n)}`}>N · {m.levels[r.n]}</span>
-          <span className={`text-xs px-2 py-1 rounded-full font-medium ${levelTone(r.p)}`}>P · {m.levels[r.p]}</span>
-          <span className={`text-xs px-2 py-1 rounded-full font-medium ${levelTone(r.k)}`}>K · {m.levels[r.k]}</span>
-        </div>
-        <div className="mt-3">
-          <div className="text-xs text-muted-foreground mb-1.5">{m.texture}</div>
-          <Segmented
-            size="sm"
-            value={texture}
-            onChange={(v) => update({ texture: v as Texture })}
-            options={[
-              { value: 'sandy', label: m.textures.sandy },
-              { value: 'loam', label: m.textures.loam },
-              { value: 'clay', label: m.textures.clay },
-            ]}
-          />
-        </div>
-      </Panel>
+      <div>
+        <SectionLabel>{m.soilData}</SectionLabel>
+        <Panel>
+          <SoilSourcePicker state={soilState} />
+          <div className="grid grid-cols-4 gap-2 mt-4">
+            {[
+              { k: 'pH', v: r.ph.value.toFixed(1), sub: m.phClasses[r.ph.class], tone: r.ph.value < 5.5 ? 'low' : 'medium' },
+              { k: 'N', v: m.levels[r.n], tone: r.n },
+              { k: 'P', v: m.levels[r.p], tone: r.p },
+              { k: 'K', v: m.levels[r.k], tone: r.k },
+            ].map((x) => (
+              <div key={x.k} className={`rounded-[14px] px-2 py-2 text-center ${levelTone(x.tone)}`}>
+                <div className="text-[11px] font-semibold opacity-70">{x.k}</div>
+                <div className="text-[13px] font-semibold leading-tight truncate">{x.v}</div>
+                {x.sub && <div className="text-[10px] leading-tight opacity-75 truncate">{x.sub}</div>}
+              </div>
+            ))}
+          </div>
+          <div className="mt-4">
+            <div className="text-[13px] text-muted-foreground mb-2">{m.texture}</div>
+            <Segmented
+              size="sm"
+              value={texture}
+              onChange={(v) => update({ texture: v as Texture })}
+              options={[
+                { value: 'sandy', label: m.textures.sandy },
+                { value: 'loam', label: m.textures.loam },
+                { value: 'clay', label: m.textures.clay },
+              ]}
+            />
+          </div>
+        </Panel>
+      </div>
 
       <PlanResult p={prescription} suitability={suit?.score ?? 50} useSubsidy={settings.useSubsidy} onToggleSubsidy={(v) => update({ useSubsidy: v })} />
     </div>
@@ -612,36 +636,49 @@ const MboleaContent = () => {
     setParams({ tab, crop: cropId }, { replace: true });
   }, [tab, cropId, setParams]);
 
+  const reduce = useReducedMotion();
+  const tabs: { value: TabId; label: string }[] = [
+    { value: 'plan', label: m.tabs.plan },
+    { value: 'calendar', label: m.tabs.calendar },
+    { value: 'prices', label: m.tabs.prices },
+  ];
+
   return (
-    <div className="space-y-4 max-w-2xl mx-auto">
-      <div className="rounded-[32px] p-5 bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-950/40 dark:to-emerald-950/30 border border-green-200/60 dark:border-green-900/60">
-        <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center shadow-md">
-            <FlaskConical className="w-5 h-5" />
-          </div>
-          <div className="min-w-0">
-            <h1 className="text-2xl font-bold tracking-tight">{m.appName}</h1>
-            <p className="text-sm text-muted-foreground">{m.tagline}</p>
-          </div>
+    <div className="max-w-2xl mx-auto -mt-1">
+      {/* Large title */}
+      <header className="px-1">
+        <div className="flex items-center gap-1.5 text-[13px] font-semibold text-primary">
+          <FlaskConical className="w-3.5 h-3.5" />{m.appName}
         </div>
+        <h1 className="text-[34px] font-bold display-tight mt-1">{m.nav.mbolea}</h1>
+        <p className="text-[15px] text-muted-foreground mt-1.5 leading-snug">{m.tagline}</p>
+      </header>
+
+      {/* Segmented tabs stay reachable while scrolling, on the same material as the header. */}
+      <div
+        className="sticky z-40 -mx-4 px-4 py-2.5 mt-3 material-bar"
+        style={{ top: 'calc(var(--safe-top) + 3.5rem + 1px)' }}
+      >
+        <Segmented value={tab} onChange={(v) => setTab(v as TabId)} options={tabs} />
       </div>
 
-      <Tabs value={tab} onValueChange={(v) => setTab(v as TabId)}>
-        <TabsList className="grid grid-cols-3 w-full h-auto p-1 rounded-2xl bg-muted/70">
-          <TabsTrigger value="plan" className="rounded-xl py-2 data-[state=active]:text-primary">{m.tabs.plan}</TabsTrigger>
-          <TabsTrigger value="calendar" className="rounded-xl py-2 data-[state=active]:text-primary">{m.tabs.calendar}</TabsTrigger>
-          <TabsTrigger value="prices" className="rounded-xl py-2 data-[state=active]:text-primary">{m.tabs.prices}</TabsTrigger>
-        </TabsList>
-        <TabsContent value="plan" className="mt-4">
-          <PlanTab region={region} ranked={ranked} cropId={cropId} setCropId={setCropId} soilState={soilState} />
-        </TabsContent>
-        <TabsContent value="calendar" className="mt-4">
-          <CalendarTab region={region} ranked={ranked} onPick={(c) => { setCropId(c); setTab('plan'); window.scrollTo({ top: 0 }); }} />
-        </TabsContent>
-        <TabsContent value="prices" className="mt-4">
-          <PricesTab region={region} />
-        </TabsContent>
-      </Tabs>
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={tab}
+          role="tabpanel"
+          className="mt-4"
+          initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4 }}
+          transition={{ type: 'spring', bounce: 0, duration: 0.3 }}
+        >
+          {tab === 'plan' && <PlanTab region={region} ranked={ranked} cropId={cropId} setCropId={setCropId} soilState={soilState} />}
+          {tab === 'calendar' && (
+            <CalendarTab region={region} ranked={ranked} onPick={(c) => { setCropId(c); setTab('plan'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} />
+          )}
+          {tab === 'prices' && <PricesTab region={region} />}
+        </motion.div>
+      </AnimatePresence>
     </div>
   );
 };
