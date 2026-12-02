@@ -1,14 +1,14 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useSearchParams } from 'react-router-dom';
 import {
-  AlertTriangle, BadgeCheck, CalendarDays, CloudRain, FlaskConical, Info, Lightbulb, Minus, Plus,
+  AlertTriangle, BadgeCheck, CalendarDays, CloudRain, Droplets, FlaskConical, Info, Lightbulb, Minus, Plus,
   Receipt, ShieldCheck, Sprout, Tractor, TrendingUp,
 } from 'lucide-react';
 import DashboardLayout from '../components/Layout/DashboardLayout';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/UI/tabs';
 import { Switch } from '../components/UI/switch';
 import {
-  Meter, Panel, PanelTitle, RegionPicker, Segmented, SoilSourcePicker, ShareBar, levelTone, useSoilInput,
+  Meter, Panel, PanelTitle, RegionPicker, SectionLabel, Segmented, SoilSourcePicker, ShareBar, levelTone, useSoilInput,
 } from '../components/Mbolea/shared';
 import {
   CROP_BY_ID, FERTILIZERS, FERTILIZER_PRICE_SOURCE, MARKET_PRICES, TZ_CROPS,
@@ -35,6 +35,7 @@ function AreaStepper({ value, onChange }: { value: number; onChange: (v: number)
   const [text, setText] = useState(String(value));
   useEffect(() => setText(String(value)), [value]);
   const set = (v: number) => onChange(Math.max(0.25, Math.min(500, Math.round(v * 4) / 4)));
+  const step = 'press w-11 h-9 flex items-center justify-center text-foreground disabled:opacity-30';
   return (
     <div className="flex items-center gap-2">
       <button type="button" aria-label="-" onClick={() => set(value - (value > 2 ? 1 : 0.5))}
