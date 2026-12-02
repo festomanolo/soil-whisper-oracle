@@ -140,7 +140,7 @@ export function RegionPicker() {
         disabled={busy}
         title={m.useGps}
         aria-label={m.useGps}
-        className="flex-shrink-0 w-11 h-11 rounded-2xl border border-border bg-white dark:bg-background flex items-center justify-center text-primary hover:bg-primary/5 disabled:opacity-60"
+        className="press flex-shrink-0 w-11 h-11 rounded-[14px] bg-primary/15 flex items-center justify-center text-primary disabled:opacity-60"
       >
         {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Crosshair className="w-4 h-4" />}
       </button>
@@ -150,14 +150,12 @@ export function RegionPicker() {
 
 // ---------------------------------------------------------------- soil ----
 
-export interface ManualSoil { ph: string; n: string; p: string; k: string }
-
 const SOURCE_KEY = 'mbolea.soilSource';
 
 /** Chooses where soil numbers come from and returns a normalised SoilInput. */
 export function useSoilInput(region: TzRegion) {
   const m = useMboleaT();
-  const { soilHealth, isConnected } = useSensorData();
+  const { soilHealth, isConnected, manualReading } = useSensorData();
   const saved = useMemo(loadSavedAnalyses, []);
   const [source, setSourceState] = useState<SoilSource>(() => {
     try {
@@ -167,7 +165,6 @@ export function useSoilInput(region: TzRegion) {
     return saved.length ? 'saved' : 'regional';
   });
   const [savedId, setSavedId] = useState<number | undefined>(saved[0]?.id);
-  const [manual, setManual] = useState<ManualSoil>({ ph: '', n: '', p: '', k: '' });
 
   const setSource = (s: SoilSource) => {
     setSourceState(s);
