@@ -175,7 +175,7 @@ export function useSoilInput(region: TzRegion) {
   const effective: SoilSource =
     source === 'sensor' && !isConnected ? (saved.length ? 'saved' : 'regional')
       : source === 'saved' && !saved.length ? 'regional'
-        : source === 'manual' && !(parseFloat(manual.ph) > 0) ? 'regional'
+        : source === 'manual' && !manualReading ? 'regional'
           : source;
 
   const soil: SoilInput = useMemo(() => {
@@ -185,18 +185,18 @@ export function useSoilInput(region: TzRegion) {
       const a = saved.find((x) => x.id === savedId) ?? saved[0];
       return fromAnalysis(a);
     }
-    if (effective === 'manual') {
-      const n = (v: string) => (v.trim() === '' || Number.isNaN(parseFloat(v)) ? undefined : parseFloat(v));
+    if (effective === 'manual' && manualReading) {
+      const d = manualReading.data;
       return {
-        source: 'manual', label: m.sources.manual, ph: parseFloat(manual.ph),
-        nitrogen: n(manual.n), phosphorus: n(manual.p), potassium: n(manual.k),
+        source: 'manual', label: manualReading.name, ph: d.ph,
+        nitrogen: d.nitrogen, phosphorus: d.phosphorus, potassium: d.potassium,
         clayPct: region.soil?.clayPct, organicCarbonGkg: region.soil?.organicCarbonGkg,
       };
     }
     return regional;
-  }, [effective, soilHealth, saved, savedId, manual, region, m]);
+  }, [effective, soilHealth, saved, savedId, manualReading, region, m]);
 
-  return { soil, source, effective, setSource, saved, savedId, setSavedId, manual, setManual, sensorAvailable: isConnected };
+  return { soil, source, effective, setSource, saved, savedId, setSavedId, manualReading, sensorAvailable: isConnected };
 }
 
 export function SoilSourcePicker({ state }: { state: ReturnType<typeof useSoilInput> }) {
