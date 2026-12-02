@@ -23,7 +23,7 @@
 		},
 		"StatusBar": {
 			"style": "dark",
-			"backgroundColor": "#1d1915"
+			"backgroundColor": "#0b2416"
 		},
 		"Keyboard": {
 			"resize": "body",
