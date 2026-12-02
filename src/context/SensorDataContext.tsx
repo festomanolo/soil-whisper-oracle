@@ -185,8 +185,13 @@ export const SensorDataProvider = ({ children }: SensorDataProviderProps) => {
         }
       } else {
         console.log('[SensorDataContext] No ESP32 data, falling back to offline mode');
+        const manual = loadManualReading();
         // Fall back to offline mode
         try {
+          if (manual) {
+            setSoilHealth(manual.data);
+            setIsOfflineMode(true);
+          } else {
           const offlineData = await offlineStorage.getLatestSensorData();
           if (offlineData) {
             console.log('[SensorDataContext] Using offline data:', offlineData);
@@ -205,6 +210,7 @@ export const SensorDataProvider = ({ children }: SensorDataProviderProps) => {
               temperature: Math.max(10, Math.min(35, prev.temperature + (Math.random() * 1 - 0.5))),
             }));
             setIsOfflineMode(true);
+          }
           }
         } catch (offlineError) {
           console.error('[SensorDataContext] Offline mode failed:', offlineError);
@@ -439,6 +445,9 @@ export const SensorDataProvider = ({ children }: SensorDataProviderProps) => {
         disableBurstMode,
         isBurstMode,
         dataUpdateRate,
+        manualReading,
+        applyManualReading,
+        clearManualReading,
       }}
     >
       {children}
