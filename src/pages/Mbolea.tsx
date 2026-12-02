@@ -78,8 +78,8 @@ function CropChips({ ranked, value, onChange }: { ranked: CropSuitability[]; val
               active ? 'bg-primary text-primary-foreground shadow-sm' : 'bg-muted/70 text-foreground'
             }`}
           >
-            <div className="text-sm font-semibold whitespace-nowrap">{r.crop.name[lang]}</div>
-            <div className={`text-[11px] ${active ? 'text-primary-foreground/80' : 'text-muted-foreground'}`}>{r.score}%</div>
+            <div className="text-[15px] font-semibold whitespace-nowrap">{r.crop.name[lang]}</div>
+            <div className={`text-xs tabular ${active ? 'text-primary-foreground/80' : 'text-muted-foreground'}`}>{r.score}% fit</div>
           </button>
         );
       })}
@@ -87,18 +87,19 @@ function CropChips({ ranked, value, onChange }: { ranked: CropSuitability[]; val
   );
 }
 
-function PlanLine({ index, title, product, timing, kg, bags, cost, perPlant, highlight }: {
+function PlanLine({ index, title, product, timing, kg, bags, cost, perPlant, highlight, last }: {
   index: number; title: string; product: string; timing: string; kg: string; bags: string; cost: string;
-  perPlant?: string | null; highlight?: boolean;
+  perPlant?: string | null; highlight?: boolean; last?: boolean;
 }) {
   const m = useMboleaT();
   return (
-    <li className="relative pl-10">
-      <span className={`absolute left-0 top-0.5 w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${
+    <li className="relative pl-11 pb-5 last:pb-0">
+      {!last && <span className="absolute left-[13px] top-8 bottom-0 w-px bg-border" aria-hidden />}
+      <span className={`absolute left-0 top-0 w-7 h-7 rounded-full flex items-center justify-center text-[13px] font-semibold tabular ${
         highlight ? 'bg-lime-200 text-lime-900 dark:bg-lime-800 dark:text-lime-100' : 'bg-primary text-primary-foreground'
       }`}>{index}</span>
-      <div className="text-[11px] uppercase tracking-wide text-muted-foreground font-semibold">{title}</div>
-      <div className="flex items-start justify-between gap-3">
+      <div className="text-[13px] text-muted-foreground font-medium">{title}</div>
+      <div className="flex items-start justify-between gap-3 mt-0.5">
         <div className="min-w-0">
           <div className="font-semibold leading-snug">{product}</div>
           <div className="text-xs text-muted-foreground mt-0.5">{timing}</div>
