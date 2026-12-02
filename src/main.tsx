@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client'
 import App from './App.tsx'
 import '@fontsource/poppins/latin-400.css'
+import '@fontsource/poppins/latin-500.css'
 import './index.css'
 import { databaseService } from './services/database';
 import { initSystemBars } from './lib/systemBars';
