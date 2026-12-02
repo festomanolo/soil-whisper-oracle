@@ -1,14 +1,14 @@
 {
 	"appId": "app.manolo.soilwhispereroracle",
-	"appName": "AgriOracle - Soil Whisperer",
+	"appName": "Mbolea Sahihi",
 	"webDir": "dist",
 	"android": {
 		"minWebViewVersion": 60,
 		"allowMixedContent": true,
 		"captureInput": true,
 		"webContentsDebuggingEnabled": false,
-		"appendUserAgent": "AgriOracle/1.0",
-		"backgroundColor": "#1d1915",
+		"appendUserAgent": "MboleaSahihi/1.0",
+		"backgroundColor": "#0b2416",
 		"useLegacyBridge": false,
 		"flavor": "main",
 		"webSecurity": false
@@ -16,14 +16,14 @@
 	"plugins": {
 		"SplashScreen": {
 			"launchShowDuration": 2000,
-			"backgroundColor": "#1d1915",
+			"backgroundColor": "#0b2416",
 			"showSpinner": false,
 			"androidSpinnerStyle": "large",
 			"spinnerColor": "#22c55e"
 		},
 		"StatusBar": {
 			"style": "dark",
-			"backgroundColor": "#1d1915"
+			"backgroundColor": "#0b2416"
 		},
 		"Keyboard": {
 			"resize": "body",
