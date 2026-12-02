@@ -264,7 +264,7 @@ function PlanResult({ p, suitability, useSubsidy, onToggleSubsidy }: {
             </div>
             <div className="bg-muted/70 rounded-[16px] p-3">
               <div className="text-xs text-muted-foreground">{m.extraIncome}</div>
-              <div className="text-lg font-bold">~{tsh(p.economics.extraIncome)}</div>
+              <div className="text-[22px] font-bold tabular tracking-[-0.02em]">~{tsh(p.economics.extraIncome)}</div>
             </div>
           </div>
           <div className="mt-3 flex items-center gap-2 text-sm">
@@ -282,7 +282,7 @@ function PlanResult({ p, suitability, useSubsidy, onToggleSubsidy }: {
 
       <Panel>
         <PanelTitle icon={Lightbulb}>{m.tips}</PanelTitle>
-        <ul className="space-y-2 text-sm">
+        <ul className="space-y-3 text-[15px] leading-snug">
           {p.crop.tips[lang].map((tip) => (
             <li key={tip} className="flex gap-2"><Sprout className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />{tip}</li>
           ))}
@@ -328,24 +328,27 @@ function PlanTab({ region, ranked, cropId, setCropId, soilState }: {
   const r = prescription.reading;
 
   return (
-    <div className="space-y-4">
-      <Panel>
-        <PanelTitle icon={Tractor}>{m.farm}</PanelTitle>
-        <div className="space-y-3">
-          <RegionPicker />
-          <div>
-            <div className="text-xs text-muted-foreground mb-1.5">{m.area}</div>
+    <div className="space-y-7">
+      <div>
+        <SectionLabel>{m.farm}</SectionLabel>
+        <div className="bg-card rounded-[22px] shadow-[0_1px_2px_rgba(0,0,0,0.04),0_0_0_1px_hsl(var(--border)/0.6)] divide-y divide-border/70">
+          <div className="p-3"><RegionPicker /></div>
+          <div className="flex items-center justify-between gap-3 px-4 py-2.5">
+            <span className="flex items-center gap-2.5 text-[15px] font-medium"><Tractor className="w-4 h-4 text-primary" />{m.area}</span>
             <AreaStepper value={settings.areaAcres} onChange={(v) => update({ areaAcres: v })} />
           </div>
-          <div>
-            <div className="text-xs text-muted-foreground mb-1.5">{m.pickCrop}</div>
-            <CropChips ranked={ranked} value={cropId} onChange={setCropId} />
+          <div className="py-3">
+            <div className="px-4 text-[13px] text-muted-foreground mb-2">{m.pickCrop}</div>
+            <div className="px-3"><CropChips ranked={ranked} value={cropId} onChange={setCropId} /></div>
           </div>
-          <label className="flex items-center justify-between gap-3 bg-muted/50 rounded-2xl px-3 py-2.5">
-            <div>
-              <div className="text-sm font-medium">{m.irrigated}</div>
-              <div className="text-[11px] text-muted-foreground">{m.irrigatedHint}</div>
-            </div>
+          <label className="flex items-center justify-between gap-3 px-4 py-3">
+            <span className="flex items-start gap-2.5 min-w-0">
+              <Droplets className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" />
+              <span>
+                <span className="block text-[15px] font-medium">{m.irrigated}</span>
+                <span className="block text-[13px] text-muted-foreground leading-snug">{m.irrigatedHint}</span>
+              </span>
+            </span>
             <Switch checked={settings.irrigated} onCheckedChange={(v) => update({ irrigated: v })} />
           </label>
         </div>
