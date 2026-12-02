@@ -37,26 +37,27 @@ function AreaStepper({ value, onChange }: { value: number; onChange: (v: number)
   const set = (v: number) => onChange(Math.max(0.25, Math.min(500, Math.round(v * 4) / 4)));
   const step = 'press w-11 h-9 flex items-center justify-center text-foreground disabled:opacity-30';
   return (
-    <div className="flex items-center gap-2">
-      <button type="button" aria-label="-" onClick={() => set(value - (value > 2 ? 1 : 0.5))}
-        className="w-11 h-11 rounded-2xl bg-secondary text-secondary-foreground flex items-center justify-center active:scale-95">
-        <Minus className="w-4 h-4" />
-      </button>
-      <div className="flex-1 flex items-baseline justify-center gap-1.5 bg-white dark:bg-background border border-border rounded-2xl h-11">
+    <div className="flex items-center gap-3">
+      <div className="flex items-baseline gap-1">
         <input
           inputMode="decimal"
           value={text}
           onChange={(e) => setText(e.target.value.replace(',', '.'))}
           onBlur={() => { const v = parseFloat(text); if (v > 0) set(v); else setText(String(value)); }}
-          className="w-16 text-center bg-transparent text-lg font-bold focus:outline-none"
+          className="w-14 text-right bg-transparent text-[17px] font-semibold tabular focus:outline-none"
           aria-label={m.area}
         />
-        <span className="text-sm text-muted-foreground">{value === 1 ? m.acre : m.acres}</span>
+        <span className="text-[15px] text-muted-foreground">{value === 1 ? m.acre : m.acres}</span>
       </div>
-      <button type="button" aria-label="+" onClick={() => set(value + (value >= 2 ? 1 : 0.5))}
-        className="w-11 h-11 rounded-2xl bg-secondary text-secondary-foreground flex items-center justify-center active:scale-95">
-        <Plus className="w-4 h-4" />
-      </button>
+      <div className="flex items-center bg-muted rounded-[10px]">
+        <button type="button" aria-label="-" disabled={value <= 0.25} onClick={() => set(value - (value > 2 ? 1 : 0.5))} className={step}>
+          <Minus className="w-4 h-4" />
+        </button>
+        <span className="w-px h-5 bg-border" />
+        <button type="button" aria-label="+" onClick={() => set(value + (value >= 2 ? 1 : 0.5))} className={step}>
+          <Plus className="w-4 h-4" />
+        </button>
+      </div>
     </div>
   );
 }
@@ -72,8 +73,9 @@ function CropChips({ ranked, value, onChange }: { ranked: CropSuitability[]; val
             key={r.crop.id}
             type="button"
             onClick={() => onChange(r.crop.id)}
-            className={`flex-shrink-0 rounded-2xl px-3 py-2 text-left border transition-all ${
-              active ? 'bg-primary text-primary-foreground border-primary shadow-md' : 'bg-white dark:bg-background border-border'
+            aria-pressed={active}
+            className={`press flex-shrink-0 rounded-[14px] px-3.5 py-2 text-left transition-colors duration-200 ${
+              active ? 'bg-primary text-primary-foreground shadow-sm' : 'bg-muted/70 text-foreground'
             }`}
           >
             <div className="text-sm font-semibold whitespace-nowrap">{r.crop.name[lang]}</div>
