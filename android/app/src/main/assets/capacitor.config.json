@@ -7,8 +7,8 @@
 		"allowMixedContent": true,
 		"captureInput": true,
 		"webContentsDebuggingEnabled": false,
-		"appendUserAgent": "AgriOracle/1.0",
-		"backgroundColor": "#1d1915",
+		"appendUserAgent": "MboleaSahihi/1.0",
+		"backgroundColor": "#0b2416",
 		"useLegacyBridge": false,
 		"flavor": "main",
 		"webSecurity": false
