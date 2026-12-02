@@ -101,14 +101,14 @@ function PlanLine({ index, title, product, timing, kg, bags, cost, perPlant, hig
       <div className="text-[13px] text-muted-foreground font-medium">{title}</div>
       <div className="flex items-start justify-between gap-3 mt-0.5">
         <div className="min-w-0">
-          <div className="font-semibold leading-snug">{product}</div>
-          <div className="text-xs text-muted-foreground mt-0.5">{timing}</div>
-          {perPlant && <div className="text-xs text-primary mt-0.5">{perPlant}</div>}
+          <div className="text-[17px] font-semibold leading-snug tracking-[-0.01em]">{product}</div>
+          <div className="text-[13px] text-muted-foreground mt-1 leading-snug">{timing}</div>
+          {perPlant && <div className="text-[13px] text-primary font-medium mt-1">{perPlant}</div>}
         </div>
         <div className="text-right flex-shrink-0">
-          <div className="font-bold text-lg leading-none">{bags}<span className="text-xs font-medium text-muted-foreground ml-1">{m.bags}</span></div>
-          <div className="text-xs text-muted-foreground mt-1">{kg} {m.kg}</div>
-          <div className="text-xs font-medium mt-0.5">{cost}</div>
+          <div className="text-[22px] font-bold leading-none tabular tracking-[-0.02em]">{bags}<span className="text-xs font-medium text-muted-foreground ml-1">{m.bags}</span></div>
+          <div className="text-xs text-muted-foreground mt-1.5 tabular">{kg} {m.kg}</div>
+          <div className="text-[13px] font-semibold mt-0.5 tabular">{cost}</div>
         </div>
       </div>
     </li>
@@ -129,35 +129,42 @@ function PlanResult({ p, suitability, useSubsidy, onToggleSubsidy }: {
 
   let step = 0;
   const title = `${m.appName} – ${crop}`;
+  const totalBags = p.lines.reduce((a, l) => a + l.bags, 0) + (p.lime?.bags ?? 0);
+  const lineCount = p.lines.length + (p.lime ? 1 : 0);
 
   return (
     <div className="space-y-4">
-      {/* Cost hero */}
-      <section className="rounded-[28px] p-5 text-white bg-gradient-to-br from-green-600 via-green-700 to-emerald-800 shadow-lg shadow-green-900/20">
-        <div className="text-sm text-white/80">{m.yourPlan}</div>
-        <div className="text-xs text-white/70 mt-0.5">
-          {fmt(m.planFor, { crop, area: num(p.areaAcres, 2), unit: m.acres, region: p.region.name })}
-        </div>
-        <div className="mt-4 flex items-end justify-between gap-3">
-          <div>
-            <div className="text-xs text-white/70">{m.totalCost}</div>
-            <div className="text-3xl font-bold tracking-tight">{tsh(p.totalCost)}</div>
+      {/* Cost hero – the one number that matters, set large. */}
+      <section className="relative overflow-hidden rounded-[28px] p-5 text-white bg-[linear-gradient(160deg,#16a34a_0%,#15803d_55%,#14532d_100%)] shadow-[0_12px_32px_-12px_rgba(21,128,61,0.55)]">
+        <div aria-hidden className="absolute -right-16 -top-20 w-56 h-56 rounded-full bg-white/10 blur-2xl" />
+        <div className="relative">
+          <div className="text-[13px] font-medium text-white/75">{m.yourPlan}</div>
+          <div className="text-[15px] font-semibold mt-0.5">
+            {fmt(m.planFor, { crop, area: num(p.areaAcres, 2), unit: m.acres, region: p.region.name })}
           </div>
-          {p.economics && suitability >= 35 && (
-            <div className="text-right">
-              <div className="text-xs text-white/70">{m.vcrLabel}</div>
-              <div className="text-2xl font-bold">TSh {num(vcr, 1)}</div>
+          <div className="mt-5 text-[13px] text-white/75">{m.totalCost}</div>
+          <div className="text-[40px] font-bold display-tight tabular">{tsh(p.totalCost)}</div>
+          <div className="mt-4 grid grid-cols-2 gap-2">
+            <div className="rounded-2xl bg-white/12 px-3 py-2.5">
+              <div className="text-[11px] text-white/70">{m.shoppingList}</div>
+              <div className="text-lg font-semibold tabular">{num(totalBags, 1)} <span className="text-[13px] font-medium text-white/75">{m.bags}</span></div>
             </div>
-          )}
+            {p.economics && suitability >= 35 ? (
+              <div className="rounded-2xl bg-white/12 px-3 py-2.5">
+                <div className="text-[11px] text-white/70 truncate">{m.vcrLabel}</div>
+                <div className="text-lg font-semibold tabular">TSh {num(vcr, 1)}</div>
+              </div>
+            ) : <div />}
+          </div>
+          <label className="mt-3 flex items-center justify-between rounded-2xl bg-black/10 px-3 h-11">
+            <span className="text-[15px] font-medium">{useSubsidy ? m.subsidised : m.marketPrices}</span>
+            <Switch checked={useSubsidy} onCheckedChange={onToggleSubsidy} aria-label={m.useSubsidy} />
+          </label>
         </div>
-        <label className="mt-4 flex items-center justify-between bg-white/10 rounded-2xl px-3 py-2">
-          <span className="text-sm">{useSubsidy ? m.subsidised : m.marketPrices}</span>
-          <Switch checked={useSubsidy} onCheckedChange={onToggleSubsidy} aria-label={m.useSubsidy} />
-        </label>
       </section>
 
       {suitability < 35 && (
-        <Panel className="border-lime-300 dark:border-lime-800 bg-lime-50/90 dark:bg-lime-950/40">
+        <Panel className="!bg-lime-50 dark:!bg-lime-950/40">
           <div className="flex gap-3 text-sm">
             <AlertTriangle className="w-5 h-5 text-lime-700 dark:text-lime-300 flex-shrink-0 mt-0.5" />
             <p>{fmt(m.poorFit, { crop, region: p.region.name, score: suitability })}</p>
